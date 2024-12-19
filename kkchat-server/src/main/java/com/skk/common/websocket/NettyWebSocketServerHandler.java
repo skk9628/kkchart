@@ -1,5 +1,6 @@
 package com.skk.common.websocket;
 
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.json.JSONUtil;
 import com.skk.common.websocket.doman.enums.WSReqTypeEnum;
@@ -13,6 +14,8 @@ import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
 import io.netty.handler.timeout.IdleState;
 import io.netty.handler.timeout.IdleStateEvent;
+import io.netty.util.Attribute;
+import io.netty.util.AttributeKey;
 import lombok.extern.slf4j.Slf4j;
 
 
@@ -38,6 +41,10 @@ public class NettyWebSocketServerHandler extends SimpleChannelInboundHandler<Tex
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         if(evt instanceof WebSocketServerProtocolHandler.HandshakeComplete){
+            String token=NettyUtil.getAttr(ctx.channel(),NettyUtil.TOKEN);
+            if(StrUtil.isNotBlank(token)){
+                webSocketService.authorize(ctx.channel(),NettyUtil.getAttr(ctx.channel(),NettyUtil.TOKEN));
+            }
             System.out.println("握手完成");
         }else if (evt instanceof IdleStateEvent) {
             IdleStateEvent idleStateEvent = (IdleStateEvent) evt;
@@ -60,6 +67,9 @@ public class NettyWebSocketServerHandler extends SimpleChannelInboundHandler<Tex
         WSBaseReq wsBaseReq = JSONUtil.toBean(msg.text(), WSBaseReq.class);
         WSReqTypeEnum wsReqTypeEnum = WSReqTypeEnum.of(wsBaseReq.getType());
         switch (wsReqTypeEnum) {
+            case AUTHORIZE:
+                webSocketService.authorize(ctx.channel(),wsBaseReq.getData());
+                break;
             case LOGIN:
                 webSocketService.handleloginReq(ctx.channel());
                 break;
@@ -68,5 +78,13 @@ public class NettyWebSocketServerHandler extends SimpleChannelInboundHandler<Tex
             default:
                 log.info("未知类型");
         }
+    }
+
+
+    //捕捉websocket的异常信息
+    @Override
+    public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
+        log.error("异常信息"+cause);//捕捉异常信息
+        super.exceptionCaught(ctx, cause);
     }
 }

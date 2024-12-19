@@ -51,12 +51,11 @@ public class LoginServiceImpl implements LoginService {
 
     @Override
     public Long getValidUid(String token) {
-        String TOKEN="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1aWQiOjExMDAyLCJjcmVhdGVUaW1lIjoxNzMzODQyMzcyfQ.7vCYJVCi3p4FeaDhMSK9nZ0G90Tao2cD6sR90TW9tcg";
         Long uid=jwtUtils.getUidOrNull(token);
         if(Objects.isNull(uid)){
             return null;
         }
-        String olderToken=RedisUtils.get(getUserTokenKey(uid));
+        String olderToken=RedisUtils.getStr(getUserTokenKey(uid));
         if(StringUtils.isBlank(olderToken)){
             return null;
         }

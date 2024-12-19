@@ -2,9 +2,10 @@ package com.skk.common.user.dao;
 
 import com.skk.common.user.domain.entity.User;
 import com.skk.common.user.mapper.UserMapper;
-import com.skk.common.user.service.IUserService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * <p>
@@ -22,4 +23,58 @@ public class UserDao extends ServiceImpl<UserMapper, User> {
                 .eq(User::getOpenId, openId)
                 .one();
     }
+
+    public void modifyName(Long uid, String name) {
+        User update = new User();
+        update.setId(uid);
+        update.setName(name);
+        updateById(update);
+    }
+
+    public void wearingBadge(Long uid, Long badgeId) {
+        User update = new User();
+        update.setId(uid);
+        update.setItemId(badgeId);
+        updateById(update);
+    }
+
+    public User getByName(String name) {
+        return lambdaQuery().eq(User::getName, name).one();
+    }
+
+//    public List<User> getMemberList() {
+//        return lambdaQuery()
+//                .eq(User::getStatus, NormalOrNoEnum.NORMAL.getStatus())
+//                .orderByDesc(User::getLastOptTime)//最近活跃的1000个人，可以用lastOptTime字段，但是该字段没索引，updateTime可平替
+//                .last("limit 1000")//毕竟是大群聊，人数需要做个限制
+//                .select(User::getId, User::getName, User::getAvatar)
+//                .list();
+//
+//    }
+
+    public List<User> getFriendList(List<Long> uids) {
+        return lambdaQuery()
+                .in(User::getId, uids)
+                .select(User::getId, User::getActiveStatus, User::getName, User::getAvatar)
+                .list();
+
+    }
+
+//    public Integer getOnlineCount() {
+//        return getOnlineCount(null);
+//    }
+//
+//    public Integer getOnlineCount(List<Long> memberUidList) {
+//        return lambdaQuery()
+//                .eq(User::getActiveStatus, ChatActiveStatusEnum.ONLINE.getStatus())
+//                .in(CollectionUtil.isNotEmpty(memberUidList), User::getId, memberUidList)
+//                .count();
+//    }
+//
+//    public CursorPageBaseResp<User> getCursorPage(List<Long> memberUidList, CursorPageBaseReq request, ChatActiveStatusEnum online) {
+//        return CursorUtils.getCursorPageByMysql(this, request, wrapper -> {
+//            wrapper.eq(User::getActiveStatus, online.getStatus());//筛选上线或者离线的
+//            wrapper.in(CollectionUtils.isNotEmpty(memberUidList), User::getId, memberUidList);//普通群对uid列表做限制
+//        }, User::getLastOptTime);
+//    }
 }
