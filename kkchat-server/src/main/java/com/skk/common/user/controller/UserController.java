@@ -2,6 +2,9 @@ package com.skk.common.user.controller;
 
 
 import com.skk.common.common.domain.vo.req.BlackReq;
+import com.skk.common.user.domain.dto.ItemInfoDTO;
+import com.skk.common.user.domain.dto.SummeryInfoDTO;
+import com.skk.common.user.domain.vo.req.ItemInfoReq;
 import com.skk.common.user.domain.vo.req.ModifyNameReq;
 import com.skk.common.common.event.UserOnlineEvent;
 import com.skk.common.common.utils.AssertUtil;
@@ -9,6 +12,7 @@ import com.skk.common.user.dao.UserDao;
 import com.skk.common.user.domain.entity.IpInfo;
 import com.skk.common.user.domain.entity.User;
 import com.skk.common.user.domain.enums.RoleEnum;
+import com.skk.common.user.domain.vo.req.SummeryInfoReq;
 import com.skk.common.user.domain.vo.req.WearingBadgeReq;
 import com.skk.common.common.domain.vo.resp.ApiResult;
 import com.skk.common.common.utils.RequestHolder;
@@ -86,25 +90,6 @@ public class UserController {
     }
 
 
-
-//    @GetMapping("/userInfo")
-//    @ApiOperation("用户详情")
-//    public ApiResult<UserInfoResp> getUserInfo() {
-//        return ApiResult.success(userService.getUserInfo(RequestHolder.get().getUid()));
-//    }
-//
-//    @PostMapping("/public/summary/userInfo/batch")
-//    @ApiOperation("用户聚合信息-返回的代表需要刷新的")
-//    public ApiResult<List<SummeryInfoDTO>> getSummeryUserInfo(@Valid @RequestBody SummeryInfoReq req) {
-//        return ApiResult.success(userService.getSummeryUserInfo(req));
-//    }
-//
-//    @PostMapping("/public/badges/batch")
-//    @ApiOperation("徽章聚合信息-返回的代表需要刷新的")
-//    public ApiResult<List<ItemInfoDTO>> getItemInfo(@Valid @RequestBody ItemInfoReq req) {
-//        return ApiResult.success(userService.getItemInfo(req));
-//    }
-//
     @PutMapping("/name")
     @ApiOperation("修改用户名")
     public ApiResult<Void> modifyName(@Valid @RequestBody ModifyNameReq req) {
@@ -134,5 +119,20 @@ public class UserController {
         userService.black(req);
         return ApiResult.success();
     }
+
+
+    @PostMapping("/public/summary/userInfo/batch")
+    @ApiOperation("用户聚合信息-返回的代表需要刷新的")
+    public ApiResult<List<SummeryInfoDTO>> getSummeryUserInfo(@Valid @RequestBody SummeryInfoReq req) {
+        return ApiResult.success(userService.getSummeryUserInfo(req));
+    }
+
+    @PostMapping("/public/badges/batch")
+    @ApiOperation("徽章聚合信息-返回的代表需要刷新的")
+    public ApiResult<List<ItemInfoDTO>> getItemInfo(@Valid @RequestBody ItemInfoReq req) {
+        return ApiResult.success(userService.getItemInfo(req));
+    }
+
+
 }
 

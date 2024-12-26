@@ -1,6 +1,5 @@
 package com.skk.common.user.service.impl;
 
-import com.skk.common.common.constant.RedisKey;
 import com.skk.common.common.utils.JwtUtils;
 import com.skk.common.common.utils.RedisUtils;
 import com.skk.common.user.service.LoginService;
@@ -8,7 +7,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-
+import com.skk.common.common.constant.RedisKey;
 import java.util.Objects;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;

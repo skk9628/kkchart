@@ -1,7 +1,11 @@
 package com.skk.common.user.service;
 
 import com.skk.common.common.domain.vo.req.BlackReq;
+import com.skk.common.user.domain.dto.ItemInfoDTO;
+import com.skk.common.user.domain.dto.SummeryInfoDTO;
 import com.skk.common.user.domain.entity.User;
+import com.skk.common.user.domain.vo.req.ItemInfoReq;
+import com.skk.common.user.domain.vo.req.SummeryInfoReq;
 import com.skk.common.user.domain.vo.req.WearingBadgeReq;
 import com.skk.common.user.domain.vo.resp.BadgeResp;
 import com.skk.common.user.domain.vo.resp.UserInfoResp;
@@ -39,7 +43,7 @@ public interface UserService {
      * @param req
      */
     void wearingBadge(Long uid, WearingBadgeReq req);
-//
+
 //    /**
 //     * 用户注册，需要获得id
 //     *
@@ -48,16 +52,16 @@ public interface UserService {
 //    void register(User user);
 //
 //    void black(BlackReq req);
-//
-//    /**
-//     * 获取用户汇总信息
-//     *
-//     * @param req
-//     * @return
-//     */
-//    List<SummeryInfoDTO> getSummeryUserInfo(SummeryInfoReq req);
-//
-//    List<ItemInfoDTO> getItemInfo(ItemInfoReq req);
+
+    /**
+     * 获取用户汇总信息
+     *
+     * @param req
+     * @return
+     */
+    List<SummeryInfoDTO> getSummeryUserInfo(SummeryInfoReq req);
+
+    List<ItemInfoDTO> getItemInfo(ItemInfoReq req);
 
     void black(@Valid BlackReq req);
 }

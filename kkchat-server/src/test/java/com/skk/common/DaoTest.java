@@ -1,5 +1,10 @@
 package com.skk.common;
 
+import cn.hutool.core.lang.func.Func1;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
+import com.skk.common.chat.dao.MessageDao;
+import com.skk.common.user.domain.entity.User;
+import com.skk.common.user.domain.entity.UserFriend;
 import com.skk.common.user.domain.vo.req.ModifyNameReq;
 import com.skk.common.common.utils.JwtUtils;
 import com.skk.common.common.utils.SpElUtils;
@@ -8,9 +13,12 @@ import com.skk.common.user.domain.enums.ItemEnum;
 import com.skk.common.user.service.IUserBackpackService;
 import com.skk.common.user.service.LoginService;
 import com.skk.common.user.service.UserService;
+import com.skk.transaction.service.MQProducer;
+import lombok.val;
 import me.chanjar.weixin.common.error.WxErrorException;
 import me.chanjar.weixin.mp.api.WxMpService;
 import me.chanjar.weixin.mp.bean.result.WxMpQrCodeTicket;
+import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.redisson.api.RedissonClient;
@@ -18,8 +26,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.test.context.junit4.SpringRunner;
-
+import com.skk.common.chat.domain.entity.Message;
 import java.lang.reflect.Method;
 
 @SpringBootTest
@@ -28,7 +37,8 @@ public class DaoTest {
   @Autowired
   private WxMpService wxMpService;
 
-
+  @Autowired
+  private RocketMQTemplate rocketMQTemplate;
 
   @Autowired
   JwtUtils jwtUtils;
@@ -45,6 +55,13 @@ public class DaoTest {
   @Autowired
   private IUserBackpackService iUserBackpackService;
 
+  @Autowired
+  private MQProducer mqProducer;
+
+  @Autowired
+  private MessageDao messageDao;
+
+
   private Long UID=(long)10029;
 
   @Test
@@ -54,10 +71,15 @@ public class DaoTest {
       System.out.println(url);
   }
 
+  @Test
+  public void test03(){
+      SFunction<UserFriend,Long> getId = UserFriend::getId;
+      System.out.println(getId);
 
+  }
 
   @Test
-  public void createJWT(){
+  public void createJWT(){//登陆
       String jwt=loginService.login(10029L);
       System.out.println(jwt);
   }
@@ -100,11 +122,31 @@ public class DaoTest {
       iUserBackpackService.acquireItem(UID, ItemEnum.PLANET.getId(), IdempotentEnum.UID,10029+"");
      }
 
-     public static void test01() throws NoSuchMethodException {
+//     @Test
+//     public void testRocketMQ(){//测试生产者
+//         Message<String> build = MessageBuilder.withPayload("123").build();
+//         rocketMQTemplate.send("test-topic", build);
+//     }
+//     @Test
+//    public void testRocketMQ1(){//测试消费者
+//        Message<String> build = MessageBuilder.withPayload("123").build();
+//        rocketMQTemplate.send("test-topic", build);
+//    }
 
-     }
+    @Test
+    public void testMQ(){
+        Message msg = Message.builder()
+                .fromUid(10029L)
+                .type(1)
+                .content("邵凯凯")
+                .status(0)
+                .roomId(1L)
+                .build();
+        messageDao.save(msg);
+        mqProducer.sendMsg("kkkkk",msg);
+    }
 
 
 
-    String token="Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1aWQiOjEwMDI5LCJjcmVhdGVUaW1lIjoxNzMzOTI5NDQ3fQ.kV3WzeS3KW9oVE-4pEVYVC9pNENXn0K4Xn1cLDtLw7E";
+
 }
