@@ -10,8 +10,6 @@ import java.util.stream.Collectors;
 
 /**
  * Description: 消息状态
- * Author: <a href="https://github.com/zongzibinbin">abin</a>
- * Date: 2023-03-19
  */
 @AllArgsConstructor
 @Getter

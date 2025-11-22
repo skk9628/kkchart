@@ -2,6 +2,7 @@ package com.skk.common.user.service.impl;
 
 import com.skk.common.common.annotation.RedissonLock;
 import com.skk.common.common.domain.enums.YesOrNoEnum;
+import com.skk.common.common.event.ItemReceiveEvent;
 import com.skk.common.user.dao.UserBackpackDao;
 import com.skk.common.user.domain.entity.ItemConfig;
 import com.skk.common.user.domain.entity.UserBackpack;
@@ -64,7 +65,7 @@ public class UserBackpackServiceImpl implements IUserBackpackService {
                 .build();
         userBackpackDao.save(insert);
         //用户收到物品的事件
- //       applicationEventPublisher.publishEvent(new ItemReceiveEvent(this, insert));
+        applicationEventPublisher.publishEvent(new ItemReceiveEvent(this, insert));
     }
 
     private String getIdempotent(Long itemId, IdempotentEnum idempotentEnum, String businessId) {

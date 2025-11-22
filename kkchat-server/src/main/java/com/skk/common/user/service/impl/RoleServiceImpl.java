@@ -18,8 +18,8 @@ public class RoleServiceImpl implements IRoleService {
 
     @Override
     public boolean hasPower(Long uid, RoleEnum roleEnum) {//超级管理员无敌的好吧，后期做成权限=》资源模式
-        Set<Long> roleSet = userCache.getRoleSet(uid);
-        return isAdmin(roleSet) || roleSet.contains(roleEnum.getId());
+       // Set<Long> roleSet = userCache.getRoleSet(uid);
+        return false;
     }
 
     private boolean isAdmin(Set<Long> roleSet) {

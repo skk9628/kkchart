@@ -9,6 +9,7 @@
         <outputRelativeToContentRoot value="true" />
         <module name="kkchat-common-starter" />
         <module name="kkchat-transaction" />
+        <module name="kkchat-oss-starter" />
         <module name="kkchat-server" />
       </profile>
     </annotationProcessing>
@@ -16,6 +17,7 @@
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="kkchat-common-starter" options="-parameters" />
+      <module name="kkchat-oss-starter" options="-parameters" />
       <module name="kkchat-server" options="-parameters" />
       <module name="kkchat-transaction" options="-parameters" />
     </option>

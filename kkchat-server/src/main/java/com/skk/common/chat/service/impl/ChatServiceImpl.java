@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.lang.Pair;
 import com.skk.common.chat.dao.*;
 import com.skk.common.chat.domain.dto.MsgReadInfoDTO;
 import com.skk.common.chat.domain.entity.*;
@@ -41,7 +42,6 @@ import com.skk.common.user.domain.enums.RoleEnum;
 import com.skk.common.user.service.IRoleService;
 import com.skk.common.user.service.cache.UserCache;
 import com.skk.common.websocket.doman.vo.resp.ChatMemberResp;
-import javafx.util.Pair;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -111,7 +111,7 @@ public class ChatServiceImpl implements ChatService {
     }
 
     private void check(ChatMessageReq request, Long uid) {
-        Room room = roomCache.get(request.getRoomId());
+        Room room = roomCache.get(request.getRoomId());//获取房间号
         if (room.isHotRoom()) {//全员群跳过校验
             return;
         }
@@ -141,46 +141,47 @@ public class ChatServiceImpl implements ChatService {
 
     @Override
     public CursorPageBaseResp<ChatMemberResp> getMemberPage(List<Long> memberUidList, MemberReq request) {
-//        Pair<ChatActiveStatusEnum, String> pair = ChatMemberHelper.getCursorPair(request.getCursor());
-//        ChatActiveStatusEnum activeStatusEnum = pair.getKey();
-//        String timeCursor = pair.getValue();
-//        List<ChatMemberResp> resultList = new ArrayList<>();//最终列表
-//        Boolean isLast = Boolean.FALSE;
-//        if (activeStatusEnum == ChatActiveStatusEnum.ONLINE) {//在线列表
-//            CursorPageBaseResp<User> cursorPage = userDao.getCursorPage(memberUidList, new CursorPageBaseReq(request.getPageSize(), timeCursor), ChatActiveStatusEnum.ONLINE);
-//            resultList.addAll(MemberAdapter.buildMember(cursorPage.getList()));//添加在线列表
-//            if (cursorPage.getIsLast()) {//如果是最后一页,从离线列表再补点数据
-//                activeStatusEnum = ChatActiveStatusEnum.OFFLINE;
-//                Integer leftSize = request.getPageSize() - cursorPage.getList().size();
-//                cursorPage = userDao.getCursorPage(memberUidList, new CursorPageBaseReq(leftSize, null), ChatActiveStatusEnum.OFFLINE);
-//                resultList.addAll(MemberAdapter.buildMember(cursorPage.getList()));//添加离线线列表
-//            }
-//            timeCursor = cursorPage.getCursor();
-//            isLast = cursorPage.getIsLast();
-//        } else if (activeStatusEnum == ChatActiveStatusEnum.OFFLINE) {//离线列表
-//            CursorPageBaseResp<User> cursorPage = userDao.getCursorPage(memberUidList, new CursorPageBaseReq(request.getPageSize(), timeCursor), ChatActiveStatusEnum.OFFLINE);
-//            resultList.addAll(MemberAdapter.buildMember(cursorPage.getList()));//添加离线线列表
-//            timeCursor = cursorPage.getCursor();
-//            isLast = cursorPage.getIsLast();
-//        }
-//        // 获取群成员角色ID
-//        List<Long> uidList = resultList.stream().map(ChatMemberResp::getUid).collect(Collectors.toList());
-//        RoomGroup roomGroup = roomGroupDao.getByRoomId(request.getRoomId());
-//        Map<Long, Integer> uidMapRole = groupMemberDao.getMemberMapRole(roomGroup.getId(), uidList);
-//        resultList.forEach(member -> member.setRoleId(uidMapRole.get(member.getUid())));
-//        //组装结果
-//        return new CursorPageBaseResp<>(ChatMemberHelper.generateCursor(activeStatusEnum, timeCursor), isLast, resultList);
-        return null;
+        Pair<ChatActiveStatusEnum, String> pair = ChatMemberHelper.getCursorPair(request.getCursor());
+        ChatActiveStatusEnum activeStatusEnum = pair.getKey();
+        String timeCursor = pair.getValue();
+        List<ChatMemberResp> resultList = new ArrayList<>();//最终列表
+        Boolean isLast = Boolean.FALSE;
+        if (activeStatusEnum == ChatActiveStatusEnum.ONLINE) {//在线列表
+            CursorPageBaseResp<User> cursorPage = userDao.getCursorPage(memberUidList, new CursorPageBaseReq(request.getPageSize(), timeCursor), ChatActiveStatusEnum.ONLINE);
+            resultList.addAll(MemberAdapter.buildMember(cursorPage.getList()));//添加在线列表
+            if (cursorPage.getIsLast()) {//如果是最后一页,从离线列表再补点数据
+                activeStatusEnum = ChatActiveStatusEnum.OFFLINE;
+                Integer leftSize = request.getPageSize() - cursorPage.getList().size();
+                cursorPage = userDao.getCursorPage(memberUidList, new CursorPageBaseReq(leftSize, null), ChatActiveStatusEnum.OFFLINE);
+                resultList.addAll(MemberAdapter.buildMember(cursorPage.getList()));//添加离线线列表
+            }
+            timeCursor = cursorPage.getCursor();
+            isLast = cursorPage.getIsLast();
+        } else if (activeStatusEnum == ChatActiveStatusEnum.OFFLINE) {//离线列表
+            CursorPageBaseResp<User> cursorPage = userDao.getCursorPage(memberUidList, new CursorPageBaseReq(request.getPageSize(), timeCursor), ChatActiveStatusEnum.OFFLINE);
+            resultList.addAll(MemberAdapter.buildMember(cursorPage.getList()));//添加离线线列表
+            timeCursor = cursorPage.getCursor();
+            isLast = cursorPage.getIsLast();
+        }
+        // 获取群成员角色ID
+        List<Long> uidList = resultList.stream().map(ChatMemberResp::getUid).collect(Collectors.toList());
+        RoomGroup roomGroup = roomGroupDao.getByRoomId(request.getRoomId());
+        Map<Long, Integer> uidMapRole = groupMemberDao.getMemberMapRole(roomGroup.getId(), uidList);
+        resultList.forEach(member -> member.setRoleId(uidMapRole.get(member.getUid())));
+        //组装结果
+        return new CursorPageBaseResp<>(ChatMemberHelper.generateCursor(activeStatusEnum, timeCursor), isLast, resultList);
     }
 
     @Override
     public CursorPageBaseResp<ChatMessageResp> getMsgPage(ChatMessagePageReq request, Long receiveUid) {
         //用最后一条消息id，来限制被踢出的人能看见的最大一条消息
         Long lastMsgId = getLastMsgId(request.getRoomId(), receiveUid);
+        //获取到message
         CursorPageBaseResp<Message> cursorPage = messageDao.getCursorPage(request.getRoomId(), request, lastMsgId);
         if (cursorPage.isEmpty()) {
             return CursorPageBaseResp.empty();
         }
+        //把基础数据加上额外的信息
         return CursorPageBaseResp.init(cursorPage, getMsgRespBatch(cursorPage.getList(), receiveUid));
     }
 

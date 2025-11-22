@@ -3,9 +3,7 @@ package com.skk.common.common.intercepter;
 import com.skk.common.common.exception.HttpErrorEnum;
 import com.skk.common.user.service.LoginService;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 

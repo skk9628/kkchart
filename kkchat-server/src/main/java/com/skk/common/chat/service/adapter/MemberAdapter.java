@@ -28,8 +28,6 @@ import static com.skk.common.websocket.doman.vo.resp.WSMemberChange.CHANGE_TYPE_
 
 /**
  * Description: 成员适配器
- * Author: <a href="https://github.com/zongzibinbin">abin</a>
- * Date: 2023-03-26
  */
 @Component
 @Slf4j

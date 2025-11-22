@@ -38,12 +38,12 @@ public class SwaggerConfig {
                 //配置网站的基本信息
                 .apiInfo(new ApiInfoBuilder()
                         //网站标题
-                        .title("mallchat接口文档")
+                        .title("kkchat接口文档")
                         //标题后面的版本号
                         .version("v1.0")
-                        .description("mallchat接口文档")
+                        .description("kkchat接口文档")
                         //联系人信息
-                        .contact(new Contact("阿斌", "<http://www.mallchat.cn>", "972627721@qq.com"))
+ //                       .contact(new Contact("kk", "<http://www.mallchat.cn>", "972627721@qq.com"))
                         .build())
                 .select()
                 //指定接口的位置

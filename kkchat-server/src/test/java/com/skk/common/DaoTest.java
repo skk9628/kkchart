@@ -1,9 +1,7 @@
 package com.skk.common;
 
-import cn.hutool.core.lang.func.Func1;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.skk.common.chat.dao.MessageDao;
-import com.skk.common.user.domain.entity.User;
 import com.skk.common.user.domain.entity.UserFriend;
 import com.skk.common.user.domain.vo.req.ModifyNameReq;
 import com.skk.common.common.utils.JwtUtils;
@@ -13,8 +11,10 @@ import com.skk.common.user.domain.enums.ItemEnum;
 import com.skk.common.user.service.IUserBackpackService;
 import com.skk.common.user.service.LoginService;
 import com.skk.common.user.service.UserService;
+import com.skk.oss.MinIOTemplate;
+import com.skk.oss.domain.OssReq;
+import com.skk.oss.domain.OssResp;
 import com.skk.transaction.service.MQProducer;
-import lombok.val;
 import me.chanjar.weixin.common.error.WxErrorException;
 import me.chanjar.weixin.mp.api.WxMpService;
 import me.chanjar.weixin.mp.bean.result.WxMpQrCodeTicket;
@@ -26,9 +26,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.test.context.junit4.SpringRunner;
 import com.skk.common.chat.domain.entity.Message;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.lang.reflect.Method;
 
 @SpringBootTest
@@ -60,7 +61,6 @@ public class DaoTest {
 
   @Autowired
   private MessageDao messageDao;
-
 
   private Long UID=(long)10029;
 
@@ -134,6 +134,7 @@ public class DaoTest {
 //    }
 
     @Test
+    @Transactional
     public void testMQ(){
         Message msg = Message.builder()
                 .fromUid(10029L)
@@ -143,10 +144,23 @@ public class DaoTest {
                 .roomId(1L)
                 .build();
         messageDao.save(msg);
-        mqProducer.sendMsg("kkkkk",msg);
+        mqProducer.sendSecureMsg("test",msg,"skkkkk");
     }
 
 
 
+    @Autowired
+    private MinIOTemplate minIOTemplate;
+
+    @Test
+    public void getUploadUrl() {
+        OssReq ossReq = OssReq.builder()
+                .fileName("test.jpeg")
+                .filePath("/test")
+                .autoPath(false)
+                .build();
+        OssResp preSignedObjectUrl = minIOTemplate.getPreSignedObjectUrl(ossReq);
+        System.out.println(preSignedObjectUrl);
+    }
 
 }

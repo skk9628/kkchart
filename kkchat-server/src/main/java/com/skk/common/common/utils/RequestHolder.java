@@ -5,8 +5,6 @@ import com.skk.common.common.domain.dto.RequestInfo;
 
 /**
  * Description: 请求上下文
- * Author: <a href="https://github.com/zongzibinbin">abin</a>
- * Date: 2023-04-05
  */
 public class RequestHolder {
 

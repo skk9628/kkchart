@@ -1,5 +1,7 @@
 package com.skk.common.websocket.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.json.JSONUtil;
 import com.github.benmanes.caffeine.cache.Cache;
@@ -22,6 +24,7 @@ import com.skk.common.websocket.service.WebSocketService;
 import com.skk.common.websocket.service.adapter.WebSocketAdapter;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import me.chanjar.weixin.common.error.WxErrorException;
 import me.chanjar.weixin.mp.api.WxMpService;
@@ -35,14 +38,16 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.util.Date;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 
 /*
 *管理websocket的逻辑
 * */
 @Service
+@Slf4j
 public class WebSocketServiceImpl implements WebSocketService {
     @Autowired
     @Lazy
@@ -58,9 +63,17 @@ public class WebSocketServiceImpl implements WebSocketService {
     @Autowired
     private ThreadPoolTaskExecutor threadPoolTaskExecutor;
     //管理用户的连接状态
+    /**
+     * 所有已连接的websocket连接列表和一些额外参数
+     */
     private static final ConcurrentHashMap<Channel, WSChannelExtraDTO> ON_LINK_WS_MAP =new ConcurrentHashMap<>();
     public static final int MAXIMUM_SIZE = 1000;
     //临时保存code和channel的映射关系
+
+    /**
+     * 所有在线的用户和对应的socket
+     */
+    private static final ConcurrentHashMap<Long, CopyOnWriteArrayList<Channel>> ONLINE_UID_MAP = new ConcurrentHashMap<>();
     private static final Cache<Integer, Channel> WATT_LOGIN_MAP = Caffeine.newBuilder()
             .maximumSize(MAXIMUM_SIZE)  // 最大容量
             .expireAfterWrite(Duration.ofHours(1))  // 写入后1小时过期
@@ -150,6 +163,18 @@ public class WebSocketServiceImpl implements WebSocketService {
         sendToAllOnline(wsBaseResp,null);
     }
 
+    @Override
+    public void sendToUid(WSBaseResp<?> wsBaseResp, Long uid) {
+        CopyOnWriteArrayList<Channel> channels = ONLINE_UID_MAP.get(uid);
+        if (CollectionUtil.isEmpty(channels)) {
+            log.info("用户：{}不在线", uid);
+            return;
+        }
+        channels.forEach(channel -> {
+            threadPoolTaskExecutor.execute(() -> sendMsg(channel, wsBaseResp));
+        });
+    }
+
     private void loginSuccess(Channel channel, User user, String token) {
         //保存channel的uid
         WSChannelExtraDTO wsChannelExtraDTO=ON_LINK_WS_MAP.get(channel);
@@ -166,6 +191,48 @@ public class WebSocketServiceImpl implements WebSocketService {
     private void sendMsg(Channel channel, WSBaseResp<?> resp) {
         channel.writeAndFlush(new TextWebSocketFrame(JSONUtil.toJsonStr(resp)));
     }
+
+    /**
+     * 用户上线
+     */
+    private void online(Channel channel, Long uid) {
+        getOrInitChannelExt(channel).setUid(uid);
+        ONLINE_UID_MAP.putIfAbsent(uid, new CopyOnWriteArrayList<>());
+        ONLINE_UID_MAP.get(uid).add(channel);
+        NettyUtil.setAttr(channel, NettyUtil.UID, uid);
+    }
+
+
+
+    /**
+     * 如果在线列表不存在，就先把该channel放进在线列表
+     *
+     * @param channel
+     * @return
+     */
+    private WSChannelExtraDTO getOrInitChannelExt(Channel channel) {
+        WSChannelExtraDTO wsChannelExtraDTO =
+                ON_LINK_WS_MAP.getOrDefault(channel, new WSChannelExtraDTO());
+        WSChannelExtraDTO old = ON_LINK_WS_MAP.putIfAbsent(channel, wsChannelExtraDTO);
+        return ObjectUtil.isNull(old) ? wsChannelExtraDTO : old;
+    }
+
+    /**
+     * 用户下线
+     * return 是否全下线成功
+     */
+    private boolean offline(Channel channel, Optional<Long> uidOptional) {
+        ON_LINK_WS_MAP.remove(channel);
+        if (uidOptional.isPresent()) {
+            CopyOnWriteArrayList<Channel> channels = ONLINE_UID_MAP.get(uidOptional.get());
+            if (CollectionUtil.isNotEmpty(channels)) {
+                channels.removeIf(ch -> Objects.equals(ch, channel));
+            }
+            return CollectionUtil.isEmpty(ONLINE_UID_MAP.get(uidOptional.get()));
+        }
+        return true;
+    }
+
 
     private Integer generateLoginCode(Channel channel) {
         Integer code;

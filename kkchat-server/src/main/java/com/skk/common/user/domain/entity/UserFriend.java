@@ -44,6 +44,12 @@ public class UserFriend implements Serializable {
     private Long friendUid;
 
     /**
+     * 好友类型
+     */
+    @TableField("friend_type")
+    private Integer friendType;//枚举值
+
+    /**
      * 逻辑删除(0-正常,1-删除)
      */
     @TableField("delete_status")

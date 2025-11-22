@@ -43,6 +43,7 @@ import com.skk.common.user.domain.enums.RoleEnum;
 import com.skk.common.user.service.IRoleService;
 import com.skk.common.user.service.cache.UserCache;
 import com.skk.common.user.service.cache.UserInfoCache;
+import com.skk.common.user.service.impl.PushService;
 import com.skk.common.websocket.doman.vo.resp.ChatMemberResp;
 import com.skk.common.websocket.doman.vo.resp.WSBaseResp;
 import com.skk.common.websocket.doman.vo.resp.WSMemberChange;
@@ -59,11 +60,7 @@ import javax.validation.constraints.NotNull;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-/**
- * Description:
- * Author: <a href="https://github.com/zongzibinbin">abin</a>
- * Date: 2023-07-22
- */
+
 @Service
 public class RoomAppServiceImpl implements RoomAppService {
 
@@ -97,37 +94,36 @@ public class RoomAppServiceImpl implements RoomAppService {
     private RoomService roomService;
     @Autowired
     private GroupMemberCache groupMemberCache;
-//    @Autowired
-//    private PushService pushService;
+    @Autowired
+    private PushService pushService;
 
     @Override
     public CursorPageBaseResp<ChatRoomResp> getContactPage(CursorPageBaseReq request, Long uid) {
-//        // 查出用户要展示的会话列表
-//        CursorPageBaseResp<Long> page;
-//        if (Objects.nonNull(uid)) {
-//            Double hotEnd = getCursorOrNull(request.getCursor());
-//            Double hotStart = null;
-//            // 用户基础会话
-//            CursorPageBaseResp<Contact> contactPage = contactDao.getContactPage(uid, request);
-//            List<Long> baseRoomIds = contactPage.getList().stream().map(Contact::getRoomId).collect(Collectors.toList());
-//            if (!contactPage.getIsLast()) {
-//                hotStart = getCursorOrNull(contactPage.getCursor());
-//            }
-//            // 热门房间
-//            Set<ZSetOperations.TypedTuple<String>> typedTuples = hotRoomCache.getRoomRange(hotStart, hotEnd);
-//            List<Long> hotRoomIds = typedTuples.stream().map(ZSetOperations.TypedTuple::getValue).filter(Objects::nonNull).map(Long::parseLong).collect(Collectors.toList());
-//            baseRoomIds.addAll(hotRoomIds);
-//            // 基础会话和热门房间合并
-//            page = CursorPageBaseResp.init(contactPage, baseRoomIds);
-//        } else {// 用户未登录，只查全局房间
-//            CursorPageBaseResp<Pair<Long, Double>> roomCursorPage = hotRoomCache.getRoomCursorPage(request);
-//            List<Long> roomIds = roomCursorPage.getList().stream().map(Pair::getKey).collect(Collectors.toList());
-//            page = CursorPageBaseResp.init(roomCursorPage, roomIds);
-//        }
-//        // 最后组装会话信息（名称，头像，未读数等）
-//        List<ChatRoomResp> result = buildContactResp(uid, page.getList());
-//        return CursorPageBaseResp.init(page, result);
-        return null;
+        // 查出用户要展示的会话列表
+        CursorPageBaseResp<Long> page;
+        if (Objects.nonNull(uid)) {
+            Double hotEnd = getCursorOrNull(request.getCursor());
+            Double hotStart = null;
+            // 用户基础会话
+            CursorPageBaseResp<Contact> contactPage = contactDao.getContactPage(uid, request);
+            List<Long> baseRoomIds = contactPage.getList().stream().map(Contact::getRoomId).collect(Collectors.toList());
+            if (!contactPage.getIsLast()) {
+                hotStart = getCursorOrNull(contactPage.getCursor());
+            }
+            // 热门房间
+            Set<ZSetOperations.TypedTuple<String>> typedTuples = hotRoomCache.getRoomRange(hotStart, hotEnd);
+            List<Long> hotRoomIds = typedTuples.stream().map(ZSetOperations.TypedTuple::getValue).filter(Objects::nonNull).map(Long::parseLong).collect(Collectors.toList());
+            baseRoomIds.addAll(hotRoomIds);
+            // 基础会话和热门房间合并
+            page = CursorPageBaseResp.init(contactPage, baseRoomIds);
+        } else {// 用户未登录，只查全局房间
+            CursorPageBaseResp<Pair<Long, Double>> roomCursorPage = hotRoomCache.getRoomCursorPage(request);
+            List<Long> roomIds = roomCursorPage.getList().stream().map(Pair::getKey).collect(Collectors.toList());
+            page = CursorPageBaseResp.init(roomCursorPage, roomIds);
+        }
+        // 最后组装会话信息（名称，头像，未读数等）
+        List<ChatRoomResp> result = buildContactResp(uid, page.getList());
+        return CursorPageBaseResp.init(page, result);
     }
 
     @Override
@@ -222,7 +218,7 @@ public class RoomAppServiceImpl implements RoomAppService {
         // 发送移除事件告知群成员
         List<Long> memberUidList = groupMemberCache.getMemberUidList(roomGroup.getRoomId());
         WSBaseResp<WSMemberChange> ws = MemberAdapter.buildMemberRemoveWS(roomGroup.getRoomId(), member.getUid());
- //       pushService.sendPushMsg(ws, memberUidList);
+        pushService.sendPushMsg(ws, memberUidList);
         groupMemberCache.evictMemberUidList(room.getId());
     }
 
@@ -387,7 +383,7 @@ public class RoomAppServiceImpl implements RoomAppService {
             roomBaseInfo.setType(room.getType());
             roomBaseInfo.setHotFlag(room.getHotFlag());
             roomBaseInfo.setLastMsgId(room.getLastMsgId());
-//            roomBaseInfo.setActiveTime(room.getActiveTime());
+            roomBaseInfo.setActiveTime(room.getActiveTime());
             if (RoomTypeEnum.of(room.getType()) == RoomTypeEnum.GROUP) {
                 RoomGroup roomGroup = roomInfoBatch.get(room.getId());
                 roomBaseInfo.setName(roomGroup.getName());

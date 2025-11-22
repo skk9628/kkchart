@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 public enum OssSceneEnum {
     CHAT(1, "聊天", "/chat"),
     EMOJI(2, "表情包", "/emoji"),
+    BLOG(3,"朋友圈","/blog")
     ;
 
     private final Integer type;

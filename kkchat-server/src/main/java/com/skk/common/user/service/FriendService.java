@@ -74,4 +74,10 @@ public interface FriendService {
      * 获取好友列表
     * */
     CursorPageBaseResp<FriendResp> friendList(Long uid, CursorPageBaseReq request);
+
+
+    /**
+     * 获取特别关心好友列表
+     * */
+    CursorPageBaseResp<FriendResp> BestFriendList(Long uid, CursorPageBaseReq request);
 }

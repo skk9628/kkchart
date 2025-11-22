@@ -92,7 +92,7 @@ public class UserCache {
         //更新上线表
         RedisUtils.zAdd(offlineKey, uid, optTime.getTime());
     }
-
+//
 //    public CursorPageBaseResp<Pair<Long, Double>> getOnlineCursorPage(CursorPageBaseReq pageBaseReq) {
 //        return CursorUtils.getCursorPageByRedis(pageBaseReq, RedisKey.getKey(RedisKey.ONLINE_UID_ZET), Long::parseLong);
 //    }

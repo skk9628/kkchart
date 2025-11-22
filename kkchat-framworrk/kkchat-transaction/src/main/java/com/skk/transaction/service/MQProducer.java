@@ -19,7 +19,6 @@ public class MQProducer {
     @Autowired
     private RocketMQTemplate rocketMQTemplate;
 
-    @SecureInvoke
     public void sendMsg(String topic, Object body) {
         Message<Object> build = MessageBuilder.withPayload(body).build();
         rocketMQTemplate.send(topic, build);

@@ -18,7 +18,7 @@ public class CacheConfig extends CachingConfigurerSupport {
     @Bean("caffeineCacheManager")
     @Primary
     public CacheManager caffeineCacheManager() {
-        CaffeineCacheManager cacheManager = new CaffeineCacheManager("item");//用咖啡因实现本地缓存
+        CaffeineCacheManager cacheManager = new CaffeineCacheManager();//用咖啡因实现本地缓存
         // 方案一(常用)：定制化缓存Cache
         cacheManager.setCaffeine(Caffeine.newBuilder()
                 .expireAfterWrite(5, TimeUnit.MINUTES)
@@ -26,5 +26,4 @@ public class CacheConfig extends CachingConfigurerSupport {
                 .maximumSize(200));
         return cacheManager;
     }
-
 }

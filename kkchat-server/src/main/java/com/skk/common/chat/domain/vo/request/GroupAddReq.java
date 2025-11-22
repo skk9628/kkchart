@@ -12,8 +12,6 @@ import java.util.List;
 
 /**
  * Description: 新建群组
- * Author: <a href="https://github.com/zongzibinbin">abin</a>
- * Date: 2023-03-29
  */
 @Data
 @Builder

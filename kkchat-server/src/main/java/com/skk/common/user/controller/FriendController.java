@@ -89,5 +89,14 @@ public class FriendController {
         Long uid = RequestHolder.get().getUid();
         return ApiResult.success(friendService.friendList(uid, request));
     }
+
+    @GetMapping("/bestFriend")
+    @ApiOperation("特别关心列表")
+    public ApiResult<CursorPageBaseResp<FriendResp>> bestFriendList(@Valid CursorPageBaseReq request){
+        Long uid = RequestHolder.get().getUid();
+        return ApiResult.success(friendService.BestFriendList(uid, request));
+    }
+
+
 }
 

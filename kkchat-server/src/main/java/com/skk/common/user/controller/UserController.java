@@ -57,7 +57,6 @@ public class UserController {
     @GetMapping("/userInfo")
     @ApiOperation("获取用户信息")
     public ApiResult<UserInfoResp> getUserInfo(){
-
        return ApiResult.success(userService.getUserInfo(RequestHolder.get().getUid()));
     }
 
@@ -131,6 +130,14 @@ public class UserController {
     @ApiOperation("徽章聚合信息-返回的代表需要刷新的")
     public ApiResult<List<ItemInfoDTO>> getItemInfo(@Valid @RequestBody ItemInfoReq req) {
         return ApiResult.success(userService.getItemInfo(req));
+    }
+
+
+    @GetMapping("/uid")
+    @ApiOperation("获取用户id")
+    public ApiResult<Long> getUid() {
+        Long uid = RequestHolder.get().getUid();
+        return ApiResult.success(uid);
     }
 
 

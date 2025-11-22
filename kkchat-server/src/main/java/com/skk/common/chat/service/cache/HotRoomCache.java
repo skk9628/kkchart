@@ -1,14 +1,13 @@
 package com.skk.common.chat.service.cache;
 
+import cn.hutool.core.lang.Pair;
 import com.skk.common.common.constant.RedisKey;
 import com.skk.common.common.domain.vo.req.CursorPageBaseReq;
 import com.skk.common.common.domain.vo.resp.CursorPageBaseResp;
 import com.skk.common.common.utils.CursorUtils;
 import com.skk.common.common.utils.RedisUtils;
-import javafx.util.Pair;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
-
 import java.util.Date;
 import java.util.Set;
 
@@ -26,8 +25,7 @@ public class HotRoomCache {
      * @return
      */
     public CursorPageBaseResp<Pair<Long, Double>> getRoomCursorPage(CursorPageBaseReq pageBaseReq) {
- //       return CursorUtils.getCursorPageByRedis(pageBaseReq, RedisKey.getKey(RedisKey.HOT_ROOM_ZET), Long::parseLong);
-        return null;
+        return CursorUtils.getCursorPageByRedis(pageBaseReq, RedisKey.getKey(RedisKey.HOT_ROOM_ZET), Long::parseLong);
     }
 
     public Set<ZSetOperations.TypedTuple<String>> getRoomRange(Double hotStart, Double hotEnd) {

@@ -4,17 +4,19 @@ package com.skk.common.common.constant;
  * @author zhongzb create on 2021/06/10
  */
 public class RedisKey {
-    private static final String BASE_KEY = "mallchat:";
+    private static final String BASE_KEY = "kkchat:";
 
     /**
      * 在线用户列表
      */
     public static final String ONLINE_UID_ZET = "online";
 
+
     /**
      * 离线用户列表
      */
     public static final String OFFLINE_UID_ZET = "offline";
+
 
     /**
      * 热门房间列表

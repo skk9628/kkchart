@@ -13,11 +13,13 @@ import com.skk.common.chat.service.WeChatMsgOperationService;
 import com.skk.common.chat.service.cache.GroupMemberCache;
 import com.skk.common.chat.service.cache.HotRoomCache;
 import com.skk.common.chat.service.cache.RoomCache;
+import com.skk.common.common.constant.MQConstant;
 import com.skk.common.common.domain.dto.MsgSendMessageDTO;
 import com.skk.common.common.event.MessageSendEvent;
 import com.skk.common.user.service.cache.UserCache;
 import com.skk.common.websocket.service.WebSocketService;
 import lombok.extern.slf4j.Slf4j;
+import com.skk.transaction.service.MQProducer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
@@ -61,13 +63,14 @@ public class MessageSendListener {
     private ContactDao contactDao;
     @Autowired
     private HotRoomCache hotRoomCache;
-//    @Autowired
-//    private MQProducer mqProducer;
+    @Autowired
+    private MQProducer mqProducer;
 
+    //TransactionPhase.BEFORE_COMMIT是用来确保在同一个事物执行
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT, classes = MessageSendEvent.class, fallbackExecution = true)
     public void messageRoute(MessageSendEvent event) {
         Long msgId = event.getMsgId();
-//        mqProducer.sendSecureMsg(MQConstant.SEND_MSG_TOPIC, new MsgSendMessageDTO(msgId), msgId);
+        mqProducer.sendSecureMsg(MQConstant.SEND_MSG_TOPIC, new MsgSendMessageDTO(msgId), msgId);
     }
 
     @TransactionalEventListener(classes = MessageSendEvent.class, fallbackExecution = true)

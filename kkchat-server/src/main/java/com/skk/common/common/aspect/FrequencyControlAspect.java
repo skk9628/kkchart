@@ -1,6 +1,10 @@
 package com.skk.common.common.aspect;
 
 import cn.hutool.core.util.StrUtil;
+import com.skk.common.common.annotation.FrequencyControl;
+import com.skk.common.common.domain.dto.FrequencyControlDTO;
+import com.skk.common.common.utils.RequestHolder;
+import com.skk.common.common.utils.SpElUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -13,6 +17,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import static com.skk.common.common.annotation.FrequencyControl.Target.EL;
 
 
 /**

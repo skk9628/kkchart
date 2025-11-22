@@ -217,6 +217,19 @@ public class FriendServiceImpl implements FriendService {
         return CursorPageBaseResp.init(friendPage, FriendAdapter.buildFriend(friendPage.getList(), userList));
     }
 
+    @Override
+    public CursorPageBaseResp<FriendResp> BestFriendList(Long uid, CursorPageBaseReq request) {
+        CursorPageBaseResp<UserFriend> friendPage = userFriendDao.getBestFriendPage(uid, request);
+        if (CollectionUtils.isEmpty(friendPage.getList())) {
+            return CursorPageBaseResp.empty();
+        }
+        List<Long> friendUids = friendPage.getList()
+                .stream().map(UserFriend::getFriendUid)
+                .collect(Collectors.toList());
+        List<User> userList = userDao.getFriendList(friendUids);
+        return CursorPageBaseResp.init(friendPage, FriendAdapter.buildFriend(friendPage.getList(), userList));
+    }
+
     private void createFriend(Long uid, Long targetUid) {
         UserFriend userFriend1 = new UserFriend();
         userFriend1.setUid(uid);

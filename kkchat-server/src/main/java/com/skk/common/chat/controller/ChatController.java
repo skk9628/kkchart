@@ -46,10 +46,10 @@ public class ChatController {
 
     @GetMapping("/public/msg/page")
     @ApiOperation("消息列表")
-//    @FrequencyControl(time = 120, count = 20, target = FrequencyControl.Target.IP)
+    @FrequencyControl(time = 120, count = 20, target = FrequencyControl.Target.IP)
     public ApiResult<CursorPageBaseResp<ChatMessageResp>> getMsgPage(@Valid ChatMessagePageReq request) {
         CursorPageBaseResp<ChatMessageResp> msgPage = chatService.getMsgPage(request, RequestHolder.get().getUid());
-        filterBlackMsg(msgPage);
+//        filterBlackMsg(msgPage);//过滤黑名单
         return ApiResult.success(msgPage);
     }
 
